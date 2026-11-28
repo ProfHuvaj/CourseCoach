@@ -1485,8 +1485,8 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
           return;
         }
 
-        // Check if between 17-20 credits - allow but show warning
-        if (newTotalCredits >= 17 && newTotalCredits <= 20) {
+        // Check if 18-20 credits (over the 17-credit limit) - allow but show warning
+        if (newTotalCredits >= 18 && newTotalCredits <= 20) {
           setIsOverCreditLimit(false);
           setShowCreditWarning(true);
         }

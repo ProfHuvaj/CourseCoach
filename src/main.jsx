@@ -1845,7 +1845,7 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
       return (
         <div className="min-h-screen">
           {/* Header */}
-          <header ref={headerRef} className="bg-white/80 backdrop-blur-lg border-b border-gray-200 sticky top-0 z-50">
+          <header ref={headerRef} className="bg-white/80 backdrop-blur-lg border-b border-gray-200 sticky top-0 z-[60]">
             <div className="max-w-7xl mx-auto px-6 lg:pr-[41px] py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-stretch gap-3 flex-shrink-0">
@@ -2016,7 +2016,7 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
 
           <main className="flex-1 min-w-0">
             {/* Overview section: majors, minors, degree progress */}
-            <section id="overview" className="scroll-mt-[250px] bg-slate-200/70 rounded-xl px-4 pt-2.5 pb-2.5 shadow-sm border border-slate-300 mb-6">
+            <section id="overview" className="relative z-50 scroll-mt-[250px] bg-slate-200/70 rounded-xl px-4 pt-2.5 pb-2.5 shadow-sm border border-slate-300 mb-6">
             <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-2">Overview</h2>
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.106fr)_minmax(0,1fr)_215px] gap-4">
               {/* Major(s) Selector */}

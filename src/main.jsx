@@ -7,6 +7,7 @@ import { BrandBadge, BrandBlock } from './brand.jsx';
 import { RequirementsBar } from './reqBar.jsx';
 import { useHoverTip } from './hoverTip.jsx';
 import { readWorkdayRecord, placeRecord, applyTransfers } from './recordImport.js';
+import { recategorize, slotOf } from './recategorize.js';
 
     const initialCourseData = {
       year1: {
@@ -89,6 +90,9 @@ import { readWorkdayRecord, placeRecord, applyTransfers } from './recordImport.j
     const COURSE_TITLES = {"ACCT-310": "International Business Accounting", "ACCT-415": "Not-For-Profit Accounting and Control", "ACCT-520": "Accounting Internship", "ACCT-550": "Special Topics", "SEED-383": "SEED Accounting Clinic", "ISOM-211": "Cloud Computing and Network Infrastructure", "ISOM-215": "Mobile App Development", "ISOM-230": "Big Data, Business Intelligence and Analytics", "ISOM-232": "Sports Analytics in Action!", "ISOM-240": "Data Privacy and Digital Forensics", "ISOM-260": "Artificial Intelligence for Business", "ISOM-313": "Business Systems Development", "ISOM-330": "Machine Learning for Business Analytics", "ISOM-340": "Cybersecurity Fundamentals", "ISOM-341": "Project Management for the Modern Organizations", "ISOM-360": "Building AI Agents for Business Applications", "ISOM-424": "Consulting Project", "ISOM-440": "ERP Systems and Intelligent Business Process Transformation", "ISOM-510": "Independent Study in Information Systems and Operations Management", "ISOM-550": "Special Topics", "EC-131": "Environmental Economics", "EC-141": "Development Economics", "EC-151": "Economic and Human Geography", "EC-261": "Behavioral Economics", "EC-311": "Intermediate Micro Theory", "EC-402": "Mathematical Economics", "EC-420": "Economics of Sports", "EC-421": "Public Finance", "EC-430": "International Trade Theory and Policy", "EC-442": "International Monetary Economics", "EC-443": "Economics of Cryptocurrencies And Blockchain Technology", "EC-445": "The Economics of the European Union", "EC-451": "AI-Powered Forecasting", "EC-460": "Game Theory", "EC-483": "Money, Banking and Financial Markets", "EC-503": "Internship in Economics", "EC-510": "Economics Independent Study", "ACCT-320": "Federal Taxation", "ACCT-430": "Accounting Information Systems", "ACCT-431": "Auditing and Assurance Services", "FIN-315": "Principles of Investments", "FIN-319": "Money and Capital Markets", "FIN-411": "Futures and Options", "FIN-413": "Investment Analysis and Portfolio Management", "FIN-419": "Applied Financial Strategy", "FIN-432": "Risk Management and Financial Institutions", "ENT-211": "The Sports Institute: Opportunities in the Sports Industry", "ENT-241": "Development Economics", "ENT-333": "Real Estate for Entrepreneurs", "ENT-336": "Family Business: The Family", "ENT-337": "Family Business: The Business", "ENT-350": "Social Entrepreneurship", "ENT-352": "Green and Sustainable Business", "ENT-353": "Corporate Entrepreneurship", "ENT-354": "Global Entrepreneurship", "ENT-355": "Design Thinking for Business", "ENT-367": "Franchising", "ENT-377": "Small Business Consulting", "ENT-399": "Technology Entrepreneurship", "ENT-510": "Entrepreneurship Independent Study", "ENT-521": "Entrepreneurship Internship", "ENT-550": "Special Topics", "MGT-305": "Negotiations", "SIB-550": "Global Travel Seminar", "SEED-380": "SEED Consulting Clinic", "SEED-381": "SEED Resource Acquisition Clinic", "SEED-382": "SEED Marketing and Communications", "SEED-384": "SEED Design Clinic", "FIN-313": "General Insurance", "FIN-317": "Real Estate Finance", "FIN-330": "Introduction to FinTech", "FIN-350": "Venture Capital and Private Equity", "FIN-401": "Practical Financial Planning", "FIN-409": "Securities Analysis", "FIN-410": "Analysis of Financial Statements", "FIN-415": "Capital Budgeting", "FIN-424": "Retirement and Estate Planning", "FIN-430": "The Blockchain Revolution", "FIN-445": "Quantitative Analysis and Trading of Financial Instruments", "FIN-475": "Case Studies in Financial Planning", "FIN-480": "Applied Quantitative Finance with Python and AI", "FIN-510": "Independent Study in Finance", "FIN-550": "Special Topics", "SIB-340": "Global Innovation", "SIB-400": "", "SIB-510": "", "SIB-520": "", "SIB-540": "", "BLE-214": "Principles of Business Law", "BLE-215": "Business Ethics and Law","BLE-317": "Managing in the Global Legal Environment", "BLE-325": "Global Business Ethics", "CJN-482": "", "FIN-417": "Multinational Financial Management", "MGT-313": "Global Human Resource Management", "MGT-322": "Managing Across Differences", "MGT-341": "Managing a Global Workforce", "MKT-421": "Global Marketing", "CJN-470": "", "POLS-310": "", "POLS-367": "", "POLS-382": "", "POLS-387": "", "POLS-389": "", "POLS-411": "", "POLS-463": "", "POLS-509": "", "SPAN-315": "", "MGT-310": "Applied Managerial Skills", "MGT-350": "Special Topics", "MGT-385": "Managing Difficult People at Work", "MGT-411": "Workplace Engagement, Power, and Voice", "MGT-520": "Management Internship", "HLTH-301": "Healthcare in the United States", "P.AD-325": "Nonprofit Management", "MKT-310": "Storytelling and Personal Brand Building", "MKT-315": "Integrated Marketing Communication", "MKT-360": "Event Marketing Practicum", "MKT-415": "Content and Influencer Marketing", "MKT-418": "Beyond the Click: Topics in Consumer Privacy and Well Being", "MKT-420": "Marketing for Entrepreneurs", "MKT-423": "Global Retail Strategy", "MKT-424": "Sports Partnership, Activation, and Engagement", "MKT-426": "Sports Marketing", "MKT-427": "Global Supply Chain Relationships", "MKT-428": "The Business of Sports and the Media", "MKT-429": "eSports and Gaming: Marketing Insights from the New Frontier", "MKT-440": "New Product Development", "MKT-442": "Brand Marketing", "MKT-444": "Social Media Marketing", "MKT-450": "Marketing with Generative AI", "MKT-456": "Digital Marketing Analytics", "MKT-499": "Customer Insights and Decision Making", "MKT-510": "Directed Study", "MKT-520": "Marketing Internship", "MKT-530": "Marketing Practicum", "MKT-550": "Special Topics", "ADPR-458": "Advanced Sports Public Relations", "CJN-302": "Sports Journalism", "EC-320": "Economics of Sports", "SPMT-410": "Advanced Topics in Sports Management", "SPMT-510": "Sports Management Independent Study", "SPMT-520": "Sports Management Internship", "SPMT-521": "Maine Celtics Internship", "SPMT-530": "Sports Management Practicum", "SPMT-550": "Special Topics", "ACCT-331": "Cost Accounting", "BLE-315": "Legal Lessons for Business Startups Organizations", "SCM-550": "Special Topics", "ACCT-202": "Accounting for Decision Making II", "ACCT-321": "Intermediate Accounting I", "ACCT-322": "Intermediate Accounting II", "ACCT-450": "Accounting Theory and Practice", "ISOM-130": "Introduction to Business Analytics", "ISOM-316": "Coding for Business", "ISOM-319": "Operations Management", "ISOM-323": "Database Management", "EC-312": "Intermediate Macro Theory", "EC-350": "Data Analytics for Economics and Business", "EC-432": "Managerial Economics", "EC-450": "Applied Econometrics", "EC-490": "Senior Seminar in Economics", "ACCT-440": "Corporate Accounting and Financial Management", "FIN-311": "Intermediate Finance", "ENT-201": "Creating Value", "ENT-319": "Measuring Value", "ENT-419": "Delivering Value", "SIB-101": "Globalization", "SIB-321": "Introduction to International Business", "SIB-419": "Global Business Theory and Practice", "Advanced Course 1": "Customized Program of Study (2+ disciplines)", "Advanced Course 2": "Customized Program of Study (2+ disciplines)", "Advanced Course 3": "Customized Program of Study (2+ disciplines)", "Advanced Course 4": "Customized Program of Study (2+ disciplines)", "Advanced Course 5": "Customized Program of Study (2+ disciplines)", "Advanced Course 6": "Customized Program of Study (2+ disciplines)", "MGT-360": "Leadership 360 Practicum", "MGT-419": "Management Consulting Project", "MKT-317": "Consumer Behavior", "MKT-320": "Marketing Research Methods and Tools in the Age of Generative AI", "MKT-322": "Marketing Analytics", "MKT-419": "Marketing Policies and Strategies", "BLE-324": "Sports Ethics & Law", "SPMT-419": "Sports Management Capstone", "ISOM-351": "Supply Chain Management", "SCM-520": "Supply Chain Management Internship", "EC-101": "Applied Microeconomics", "EC-102": "Global Macroeconomics", "STATS-250": "Applied Statistics", "EC-312 / EC-432": "Intermediate Macro Theory or Managerial Economics (choose 1)", "ENT-317": "Real Estate Development and Public Policy", "FIN-409 / FIN-413": "Securities Analysis or Investment Analysis and Portfolio Management (choose 1)", "FIN-430 / ISOM-215": "The Blockchain Revolution or Mobile App Development (choose 1)", "SIB-330": "Technical Innovation Strategy", "MGT-560": "Leadership Journey Experience", "HLTH-307": "Innovative Healthcare Models", "PAD-325": "Nonprofit Management", "PAD-330": "Fundraising for Nonprofits", "PAD-310": "Introduction to Public Service"};
     const SelectContext = React.createContext(null);
     const RemoveContext = React.createContext(null); // deletes a course box
+    const RecategorizeContext = React.createContext(null); // opens a box's "Recategorize" menu
+    // GenEd areas named on a box when a specific course fills them, so the student can see which course counts
+    const SLOT_LABEL = { math: "Math", ci: "CI", scgp: "SCGP", ste: "STE", sgp: "SGP", st: "ST", sosc: "SoSc", hum: "Hum", bos: "BOS", wri2: "Written 2", bizarea: "Business Area" };
     const CompletedContext = React.createContext(null); // toggles a box's "Completed?" check box // opens a card's "Select" menu
     const TransferredContext = React.createContext(null); // toggles a box's "Transferred" check box
 
@@ -134,6 +138,9 @@ import { readWorkdayRecord, placeRecord, applyTransfers } from './recordImport.j
       SCM: "ISOM-319",  // Supply Chain Management (Information Systems and Operations Management)
     };
 
+    // Courses that can be taken for different credit amounts: the menu offers each amount
+    const VARIABLE_CREDITS = { "SEED-382": [3, 4] };
+
     // Courses that can be picked for a box: the program's required courses, or its elective list
     const menuCourses = (c) => {
       if (c.id === "bizarea") return c.mandated ? [] : BIZ_AREA_OPTIONS.map(code => ({ code, title: COURSE_TITLES[code] || "" }));
@@ -142,7 +149,7 @@ import { readWorkdayRecord, placeRecord, applyTransfers } from './recordImport.j
       let codes;
       if (c.type.endsWith("Elective")) codes = ELECTIVE_LISTS[key] || [];
       else { const tpl = (key[0] === "M" ? MAJOR_PLANS : MINOR_PLANS)[key.slice(2)]; codes = tpl ? tpl.req.map(r => r[0]) : []; }
-      return codes.map(code => ({ code, title: COURSE_TITLES[code] || "" }));
+      return codes.flatMap(code => (VARIABLE_CREDITS[code] || [undefined]).map(credits => ({ code, title: COURSE_TITLES[code] || "", credits })));
     };
 
     // The text line(s) under a course title. A course that double counts for two programs shows one line for each,
@@ -351,7 +358,7 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
     const MINOR_PLANS = {"ACCT": {"req": [["ACCT-202", "Accounting for Decision Making II", 3], ["ACCT-321", "Intermediate Accounting I", 3], ["ACCT-322", "Intermediate Accounting II", 3], ["ACCT-331", "Cost Accounting", 3]], "slots": []}, "BLE": {"req": [], "slots": [3, 3, 3]}, "AI": {"req": [["ISOM-260", "Artificial Intelligence for Business", 3], ["ISOM-360", "Building AI Agents for Business Applications", 3]], "slots": [3]}, "BA": {"req": [["ISOM-130", "Introduction to Business Analytics", 3], ["ISOM-230", "Big Data, Business Intelligence and Analytics", 3], ["ISOM-330", "Machine Learning for Business Analytics", 3]], "slots": []}, "IS": {"req": [], "slots": [3, 3, 3]}, "CYBER": {"req": [["ISOM-240", "Data Privacy and Digital Forensics", 3], ["ISOM-340", "Cybersecurity Fundamentals", 3]], "slots": [3]}, "ECON": {"req": [["EC-101", "Applied Microeconomics", 3], ["EC-102", "Global Macroeconomics", 3], ["STATS-250", "Applied Statistics", 4], ["EC-312 / EC-432", "Intermediate Macro Theory or Managerial Economics (choose 1)", 4]], "slots": [4, 3]}, "ENT": {"req": [], "slots": [3, 3, 3]}, "RE": {"req": [["ENT-317", "Real Estate Development and Public Policy", 3], ["FIN-317", "Real Estate Finance", 3]], "slots": [3]}, "FIN": {"req": [], "slots": [3, 3, 3]}, "INV": {"req": [["FIN-411", "Futures and Options", 3], ["FIN-409 / FIN-413", "Securities Analysis or Investment Analysis and Portfolio Management (choose 1)", 3]], "slots": [3]}, "CFIN": {"req": [["FIN-410", "Analysis of Financial Statements", 3], ["FIN-415", "Capital Budgeting", 3]], "slots": [3]}, "FINST": {"req": [["FIN-319", "Money and Capital Markets", 3], ["FIN-432", "Risk Management and Financial Institutions", 3]], "slots": [3]}, "FINTECH": {"req": [["ISOM-316", "Coding for Business", 3], ["FIN-330", "Introduction to FinTech", 3], ["FIN-430 / ISOM-215", "The Blockchain Revolution or Mobile App Development (choose 1)", 3]], "slots": [3]}, "INNOV": {"req": [["SIB-330", "Technical Innovation Strategy", 3], ["SIB-340", "Global Innovation", 3]], "slots": [3]}, "IB": {"req": [["SIB-321", "Introduction to International Business", 3]], "slots": [3, 3]}, "DEI": {"req": [["MGT-322", "Managing Across Differences", 3], ["MGT-341", "Managing a Global Workforce", 3]], "slots": [3]}, "LDR": {"req": [["MGT-360", "Leadership 360 Practicum", 3], ["MGT-560", "Leadership Journey Experience", 0]], "slots": [3, 3]}, "MGT": {"req": [], "slots": [3, 3, 3]}, "SOC": {"req": [["ENT-350", "Social Entrepreneurship", 3]], "slots": [3, 3]}, "MKT": {"req": [], "slots": [3, 3, 3]}, "DMKT": {"req": [], "slots": [3, 3, 3]}, "GMKT": {"req": [], "slots": [3, 3, 3]}, "PIBM": {"req": [], "slots": [3, 3, 3]}, "SMKT": {"req": [], "slots": [3, 3, 3]}, "HSI": {"req": [["HLTH-301", "Healthcare in the United States", 3], ["HLTH-307", "Innovative Healthcare Models", 3]], "slots": [3]}, "NPM": {"req": [["PAD-325", "Nonprofit Management", 3], ["PAD-330", "Fundraising for Nonprofits", 3]], "slots": [3]}, "PSV": {"req": [["PAD-310", "Introduction to Public Service", 3]], "slots": [3, 3]}, "SPMT": {"req": [], "slots": [3, 3, 3]}};
 
     // Courses eligible as electives for each major ("M:") and minor ("m:"), used to detect double-counting
-    const ELECTIVE_LISTS = {"M:ACCT": ["ACCT-310", "ACCT-415", "ACCT-520", "ACCT-550", "SEED-383"], "M:BAIS": ["ISOM-211", "ISOM-215", "ISOM-230", "ISOM-232", "ISOM-240", "ISOM-260", "ISOM-313", "ISOM-330", "ISOM-340", "ISOM-341", "ISOM-360", "ISOM-424", "ISOM-440", "ISOM-510", "ISOM-550"], "M:ECON": ["EC-131", "EC-141", "EC-151", "EC-261", "EC-311", "EC-402", "EC-420", "EC-421", "EC-430", "EC-442", "EC-443", "EC-445", "EC-451", "EC-460", "EC-483", "EC-503", "EC-510"], "M:CAF": ["ACCT-310", "ACCT-320", "ACCT-415", "ACCT-430", "ACCT-431", "FIN-315", "FIN-319", "FIN-411", "FIN-413", "FIN-419", "FIN-432"], "M:ENT": ["ENT-211", "ENT-241", "ENT-333", "ENT-336", "ENT-337", "ENT-350", "ENT-352", "ENT-353", "ENT-354", "ENT-355", "ENT-367", "ENT-377", "ENT-399", "ENT-510", "ENT-521", "ENT-550", "MGT-305", "SIB-550", "SEED-380", "SEED-381", "SEED-382", "SEED-383", "SEED-384"], "M:FIN": ["FIN-313", "FIN-317", "FIN-319", "FIN-330", "FIN-350", "FIN-401", "FIN-409", "FIN-410", "FIN-411", "FIN-413", "FIN-415", "FIN-424", "FIN-430", "FIN-432", "FIN-445", "FIN-475", "FIN-480", "FIN-510", "FIN-550", "SEED-381"], "M:FPLAN": ["FIN-330", "FIN-409", "FIN-411", "FIN-413", "FIN-480"], "M:IB": ["SIB-340", "SIB-400", "SIB-510", "SIB-520", "SIB-540", "SIB-550", "ACCT-310", "BLE-317", "BLE-325", "CJN-482", "EC-430", "EC-442", "EC-445", "ENT-354", "FIN-417", "ISOM-340", "MGT-313", "MGT-322", "MGT-341", "MKT-421", "CJN-470", "POLS-310", "POLS-367", "POLS-382", "POLS-387", "POLS-389", "POLS-411", "POLS-463", "POLS-509", "SPAN-315"], "M:IBS": [], "M:MGT": ["MGT-310", "MGT-313", "MGT-322", "MGT-341", "MGT-350", "MGT-385", "MGT-411", "MGT-520", "ENT-355", "HLTH-301", "ISOM-341", "P.AD-325", "SIB-550"], "M:MKT": ["MKT-310", "MKT-315", "MKT-360", "MKT-415", "MKT-418", "MKT-420", "MKT-421", "MKT-423", "MKT-424", "MKT-426", "MKT-427", "MKT-428", "MKT-429", "MKT-440", "MKT-442", "MKT-444", "MKT-450", "MKT-456", "MKT-499", "MKT-510", "MKT-520", "MKT-530", "MKT-550"], "M:SPMT": ["ADPR-458", "CJN-302", "EC-320", "ISOM-232", "MGT-305", "MKT-424", "MKT-428", "MKT-429", "SPMT-410", "SPMT-510", "SPMT-520", "SPMT-521", "SPMT-530", "SPMT-550"], "M:SCM": ["ACCT-331", "BLE-315", "BLE-317", "BLE-325", "EC-430", "ENT-354", "ISOM-230", "ISOM-240", "ISOM-260", "ISOM-330", "ISOM-340", "ISOM-341", "MGT-305", "MKT-423", "SCM-550", "SIB-340"], "m:ACCT": [], "m:BA": [], "m:BLE": ["BLE-315", "BLE-316", "BLE-317", "BLE-321", "BLE-324", "BLE-550", "SEED-386"], "m:AI": ["ISOM-211", "ISOM-215", "ISOM-230", "ISOM-240", "ISOM-313", "ISOM-330", "ISOM-340", "ISOM-341", "ISOM-424", "ISOM-440", "ISOM-510", "ACCT-150", "BLE-321"], "m:CYBER": ["ISOM-211", "ISOM-215", "ISOM-230", "ISOM-260", "ISOM-313", "ISOM-330", "ISOM-341", "ISOM-360", "ISOM-424", "ISOM-440", "ISOM-510", "ACCT-150", "BLE-321"], "m:IS": ["ISOM-130", "ISOM-211", "ISOM-215", "ISOM-230", "ISOM-232", "ISOM-240", "ISOM-260", "ISOM-313", "ISOM-316", "ISOM-323", "ISOM-330", "ISOM-340", "ISOM-341", "ISOM-360", "ISOM-424", "ISOM-440", "ISOM-510"], "m:ECON": ["EC-131", "EC-141", "EC-151", "EC-261", "EC-311", "EC-402", "EC-420", "EC-421", "EC-430", "EC-442", "EC-443", "EC-445", "EC-451", "EC-460", "EC-483", "EC-503", "EC-510"], "m:ENT": ["ENT-201", "ENT-211", "ENT-241", "ENT-319", "ENT-336", "ENT-337", "ENT-350", "ENT-352", "ENT-353", "ENT-354", "ENT-355", "ENT-367", "ENT-377", "ENT-419", "ENT-550", "MGT-305", "SIB-550", "SEED-380", "SEED-381", "SEED-382", "SEED-383", "SEED-384"], "m:RE": ["ENT-316", "ENT-333", "ENT-521"], "m:FIN": ["FIN-311", "FIN-313", "FIN-315", "FIN-317", "FIN-319", "FIN-330", "FIN-350", "FIN-401", "FIN-409", "FIN-410", "FIN-411", "FIN-413", "FIN-415", "FIN-417", "FIN-419", "FIN-424", "FIN-430", "FIN-432", "FIN-445", "FIN-475", "FIN-480", "FIN-550"], "m:INV": ["FIN-317", "FIN-319", "FIN-330", "FIN-350", "FIN-409", "FIN-410", "FIN-413", "FIN-430", "FIN-445", "FIN-480"], "m:CFIN": ["FIN-317", "FIN-330", "FIN-350", "FIN-411", "FIN-430"], "m:FINST": ["FIN-313", "FIN-330", "FIN-350", "FIN-430"], "m:FINTECH": ["FIN-350", "FIN-430", "FIN-432", "FIN-445", "FIN-480", "ISOM-215", "ISOM-240", "ISOM-260", "ISOM-313", "ISOM-340", "ISOM-360"], "m:INNOV": ["SIB-510", "SIB-520", "ENT-353", "FIN-330", "MKT-440", "MGT-341"], "m:IB": ["SIB-340", "SIB-400", "SIB-419", "SIB-510", "SIB-520", "SIB-540", "SIB-560", "ACCT-310", "BLE-317", "BLE-325", "CJN-482", "EC-430", "EC-442", "EC-445", "ENT-354", "FIN-417", "ISOM-340", "MGT-313", "MGT-322", "MGT-341", "MKT-421", "CJN-470", "POLS-310", "POLS-367", "POLS-382", "POLS-387", "POLS-389", "POLS-411", "POLS-463", "POLS-509", "SPAN-315"], "m:DEI": ["MGT-313", "MGT-385", "BLE-325", "SIB-550"], "m:LDR": ["MGT-305", "MGT-310", "MGT-313", "MGT-322", "MGT-385", "MGT-411"], "m:MGT": ["MGT-305", "MGT-310", "MGT-313", "MGT-322", "MGT-341", "MGT-350", "MGT-360", "MGT-385", "MGT-411"], "m:SOC": ["MGT-305", "ENT-352", "MGT-322", "MGT-520", "SIB-550"], "m:MKT": ["MKT-310", "MKT-315", "MKT-317", "MKT-320", "MKT-322", "MKT-360", "MKT-415", "MKT-418", "MKT-419", "MKT-420", "MKT-421", "MKT-423", "MKT-424", "MKT-426", "MKT-427", "MKT-428", "MKT-429", "MKT-440", "MKT-442", "MKT-444", "MKT-450", "MKT-456", "MKT-499", "MKT-550"], "m:DMKT": ["MKT-310", "MKT-360", "MKT-415", "MKT-418", "MKT-429", "MKT-444", "MKT-450", "MKT-456"], "m:GMKT": ["MKT-418", "MKT-421", "MKT-423", "MKT-427", "MKT-442", "MKT-450"], "m:PIBM": ["MKT-310", "MKT-315", "MKT-360", "MKT-415", "MKT-418", "MKT-423", "MKT-440", "MKT-442", "MKT-444", "MKT-450", "MKT-499"], "m:SMKT": ["MKT-360", "MKT-424", "MKT-426", "MKT-428", "MKT-429", "MKT-450"], "m:HSI": ["ACCT-415", "ENT-350", "MGT-305", "ISOM-230", "ISOM-260", "ISOM-330", "PAD-325", "PAD-329", "BIO-273", "EC-103", "HLTH-550"], "m:NPM": ["ACCT-415", "POLS-224", "POLS-309", "HLTH-301", "HST-236", "MGT-301", "MGT-305", "PAD-327", "PAD-329", "PAD-410", "PSYCH-346", "SOC-228", "THETR-281"], "m:PSV": ["PAD-201", "PAD-312", "PAD-322", "PAD-325", "PAD-326", "PAD-361", "PAD-540"], "m:SPMT": ["ADPR-458", "BLE-324", "CJN-302", "EC-320", "ENT-211", "ISOM-232", "MGT-305", "MKT-424", "MKT-426", "MKT-428", "MKT-429", "SPMT-410", "SPMT-510", "SPMT-520", "SPMT-521", "SPMT-530", "SPMT-550"]};
+    const ELECTIVE_LISTS = {"M:ACCT": ["ACCT-310", "ACCT-415", "ACCT-520", "ACCT-550", "SEED-383"], "M:BAIS": ["ISOM-211", "ISOM-215", "ISOM-230", "ISOM-232", "ISOM-240", "ISOM-260", "ISOM-313", "ISOM-330", "ISOM-340", "ISOM-341", "ISOM-360", "ISOM-424", "ISOM-440", "ISOM-510", "ISOM-550"], "M:ECON": ["EC-131", "EC-141", "EC-151", "EC-261", "EC-311", "EC-402", "EC-420", "EC-421", "EC-430", "EC-442", "EC-443", "EC-445", "EC-451", "EC-460", "EC-483", "EC-503", "EC-510"], "M:CAF": ["ACCT-310", "ACCT-320", "ACCT-415", "ACCT-430", "ACCT-431", "FIN-315", "FIN-319", "FIN-411", "FIN-413", "FIN-419", "FIN-432"], "M:ENT": ["ENT-211", "ENT-241", "ENT-333", "ENT-336", "ENT-337", "ENT-350", "ENT-352", "ENT-353", "ENT-354", "ENT-355", "ENT-367", "ENT-377", "ENT-399", "ENT-510", "ENT-521", "ENT-550", "MGT-305", "SIB-550", "SEED-380", "SEED-381", "SEED-382", "SEED-383", "SEED-384"], "M:FIN": ["FIN-313", "FIN-317", "FIN-319", "FIN-330", "FIN-350", "FIN-401", "FIN-409", "FIN-410", "FIN-411", "FIN-413", "FIN-415", "FIN-424", "FIN-430", "FIN-432", "FIN-445", "FIN-475", "FIN-480", "FIN-510", "FIN-550", "SEED-381"], "M:FPLAN": ["FIN-330", "FIN-409", "FIN-411", "FIN-413", "FIN-480"], "M:IB": ["SIB-340", "SIB-400", "SIB-510", "SIB-520", "SIB-540", "SIB-550", "ACCT-310", "BLE-317", "BLE-325", "CJN-482", "EC-430", "EC-442", "EC-445", "ENT-354", "FIN-417", "ISOM-340", "MGT-313", "MGT-322", "MGT-341", "MKT-421", "CJN-470", "POLS-310", "POLS-367", "POLS-382", "POLS-387", "POLS-389", "POLS-411", "POLS-463", "POLS-509", "SPAN-315"], "M:IBS": [], "M:MGT": ["MGT-310", "MGT-313", "MGT-322", "MGT-341", "MGT-350", "MGT-385", "MGT-411", "MGT-520", "ENT-355", "HLTH-301", "ISOM-341", "P.AD-325", "SIB-550", "SEED-380", "SEED-381", "SEED-382", "SEED-383", "SEED-384"], "M:MKT": ["MKT-310", "MKT-315", "MKT-360", "MKT-415", "MKT-418", "MKT-420", "MKT-421", "MKT-423", "MKT-424", "MKT-426", "MKT-427", "MKT-428", "MKT-429", "MKT-440", "MKT-442", "MKT-444", "MKT-450", "MKT-456", "MKT-499", "MKT-510", "MKT-520", "MKT-530", "MKT-550"], "M:SPMT": ["ADPR-458", "CJN-302", "EC-320", "ISOM-232", "MGT-305", "MKT-424", "MKT-428", "MKT-429", "SPMT-410", "SPMT-510", "SPMT-520", "SPMT-521", "SPMT-530", "SPMT-550"], "M:SCM": ["ACCT-331", "BLE-315", "BLE-317", "BLE-325", "EC-430", "ENT-354", "ISOM-230", "ISOM-240", "ISOM-260", "ISOM-330", "ISOM-340", "ISOM-341", "MGT-305", "MKT-423", "SCM-550", "SIB-340"], "m:ACCT": [], "m:BA": [], "m:BLE": ["BLE-315", "BLE-316", "BLE-317", "BLE-321", "BLE-324", "BLE-550", "SEED-386"], "m:AI": ["ISOM-211", "ISOM-215", "ISOM-230", "ISOM-240", "ISOM-313", "ISOM-330", "ISOM-340", "ISOM-341", "ISOM-424", "ISOM-440", "ISOM-510", "ACCT-150", "BLE-321"], "m:CYBER": ["ISOM-211", "ISOM-215", "ISOM-230", "ISOM-260", "ISOM-313", "ISOM-330", "ISOM-341", "ISOM-360", "ISOM-424", "ISOM-440", "ISOM-510", "ACCT-150", "BLE-321"], "m:IS": ["ISOM-130", "ISOM-211", "ISOM-215", "ISOM-230", "ISOM-232", "ISOM-240", "ISOM-260", "ISOM-313", "ISOM-316", "ISOM-323", "ISOM-330", "ISOM-340", "ISOM-341", "ISOM-360", "ISOM-424", "ISOM-440", "ISOM-510"], "m:ECON": ["EC-131", "EC-141", "EC-151", "EC-261", "EC-311", "EC-402", "EC-420", "EC-421", "EC-430", "EC-442", "EC-443", "EC-445", "EC-451", "EC-460", "EC-483", "EC-503", "EC-510"], "m:ENT": ["ENT-201", "ENT-211", "ENT-241", "ENT-319", "ENT-336", "ENT-337", "ENT-350", "ENT-352", "ENT-353", "ENT-354", "ENT-355", "ENT-367", "ENT-377", "ENT-419", "ENT-550", "MGT-305", "SIB-550", "SEED-380", "SEED-381", "SEED-382", "SEED-383", "SEED-384"], "m:RE": ["ENT-316", "ENT-333", "ENT-521"], "m:FIN": ["FIN-311", "FIN-313", "FIN-315", "FIN-317", "FIN-319", "FIN-330", "FIN-350", "FIN-401", "FIN-409", "FIN-410", "FIN-411", "FIN-413", "FIN-415", "FIN-417", "FIN-419", "FIN-424", "FIN-430", "FIN-432", "FIN-445", "FIN-475", "FIN-480", "FIN-550"], "m:INV": ["FIN-317", "FIN-319", "FIN-330", "FIN-350", "FIN-409", "FIN-410", "FIN-413", "FIN-430", "FIN-445", "FIN-480"], "m:CFIN": ["FIN-317", "FIN-330", "FIN-350", "FIN-411", "FIN-430"], "m:FINST": ["FIN-313", "FIN-330", "FIN-350", "FIN-430"], "m:FINTECH": ["FIN-350", "FIN-430", "FIN-432", "FIN-445", "FIN-480", "ISOM-215", "ISOM-240", "ISOM-260", "ISOM-313", "ISOM-340", "ISOM-360"], "m:INNOV": ["SIB-510", "SIB-520", "ENT-353", "FIN-330", "MKT-440", "MGT-341"], "m:IB": ["SIB-340", "SIB-400", "SIB-419", "SIB-510", "SIB-520", "SIB-540", "SIB-560", "ACCT-310", "BLE-317", "BLE-325", "CJN-482", "EC-430", "EC-442", "EC-445", "ENT-354", "FIN-417", "ISOM-340", "MGT-313", "MGT-322", "MGT-341", "MKT-421", "CJN-470", "POLS-310", "POLS-367", "POLS-382", "POLS-387", "POLS-389", "POLS-411", "POLS-463", "POLS-509", "SPAN-315"], "m:DEI": ["MGT-313", "MGT-385", "BLE-325", "SIB-550"], "m:LDR": ["MGT-305", "MGT-310", "MGT-313", "MGT-322", "MGT-385", "MGT-411"], "m:MGT": ["MGT-305", "MGT-310", "MGT-313", "MGT-322", "MGT-341", "MGT-350", "MGT-360", "MGT-385", "MGT-411"], "m:SOC": ["MGT-305", "ENT-352", "MGT-322", "MGT-520", "SIB-550"], "m:MKT": ["MKT-310", "MKT-315", "MKT-317", "MKT-320", "MKT-322", "MKT-360", "MKT-415", "MKT-418", "MKT-419", "MKT-420", "MKT-421", "MKT-423", "MKT-424", "MKT-426", "MKT-427", "MKT-428", "MKT-429", "MKT-440", "MKT-442", "MKT-444", "MKT-450", "MKT-456", "MKT-499", "MKT-550"], "m:DMKT": ["MKT-310", "MKT-360", "MKT-415", "MKT-418", "MKT-429", "MKT-444", "MKT-450", "MKT-456"], "m:GMKT": ["MKT-418", "MKT-421", "MKT-423", "MKT-427", "MKT-442", "MKT-450"], "m:PIBM": ["MKT-310", "MKT-315", "MKT-360", "MKT-415", "MKT-418", "MKT-423", "MKT-440", "MKT-442", "MKT-444", "MKT-450", "MKT-499"], "m:SMKT": ["MKT-360", "MKT-424", "MKT-426", "MKT-428", "MKT-429", "MKT-450"], "m:HSI": ["ACCT-415", "ENT-350", "MGT-305", "ISOM-230", "ISOM-260", "ISOM-330", "PAD-325", "PAD-329", "BIO-273", "EC-103", "HLTH-550"], "m:NPM": ["ACCT-415", "POLS-224", "POLS-309", "HLTH-301", "HST-236", "MGT-301", "MGT-305", "PAD-327", "PAD-329", "PAD-410", "PSYCH-346", "SOC-228", "THETR-281"], "m:PSV": ["PAD-201", "PAD-312", "PAD-322", "PAD-325", "PAD-326", "PAD-361", "PAD-540"], "m:SPMT": ["ADPR-458", "BLE-324", "CJN-302", "EC-320", "ENT-211", "ISOM-232", "MGT-305", "MKT-424", "MKT-426", "MKT-428", "MKT-429", "SPMT-410", "SPMT-510", "SPMT-520", "SPMT-521", "SPMT-530", "SPMT-550"]};
 
     // Number the remaining free electives 1, 2, 3... in chronological order so the total count is easy to see
     const renumberFreeElectives = (plan) => {
@@ -670,6 +677,7 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
       const move = React.useContext(MoveContext);
       const openSelect = React.useContext(SelectContext);
       const removeCourseCtx = React.useContext(RemoveContext);
+      const openRecategorize = React.useContext(RecategorizeContext);
       const toggleCompleted = React.useContext(CompletedContext);
       const toggleTransferredCard = React.useContext(TransferredContext);
       const prereqIssues = React.useContext(PrereqContext);
@@ -683,6 +691,8 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
       const style = gray ? takenStyles : baseStyle;
       const showCategory = course.type !== "gened" && course.type !== "core"; // GenEd and SBS Core: colour and legend are enough
       const categories = categoryLines(course);
+      const area = SLOT_LABEL[slotOf(course)];
+      const meets = showCategory ? null : course.catLabel || (area && course.name !== area ? `Meets ${area}` : null);
 
       // A course taken in the same semester as a prerequisite (or before it) is shown in red, with a message on hover
       const issue = prereqIssues[course.name];
@@ -737,6 +747,7 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
                 {categories.map(line => <span key={line} className="truncate" title={line}>{line}</span>)}
               </span>
             )}
+            {meets && <span className={`truncate text-xs leading-snug ${labelColor}`}>{meets}</span>}
             {hasSelection(course) && (
               <button type="button" disabled={gray}
                 onClick={(e) => { e.stopPropagation(); openSelect && openSelect(e.currentTarget.getBoundingClientRect(), course.id, yearKey, semester); }}
@@ -751,6 +762,12 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
                 Remove
               </button>
             )}
+            <button type="button" disabled={!!course.transferred}
+              title={course.transferred ? "Transfer credit: use Counts for in Transferred Credits" : "Choose the requirement this course counts for"}
+              onClick={(e) => { e.stopPropagation(); openRecategorize && openRecategorize(e.currentTarget.getBoundingClientRect(), course.id, yearKey, semester); }}
+              className="shrink-0 px-1.5 py-0 leading-4 rounded-md border border-gray-300 bg-white/80 text-xs font-medium text-gray-600 hover:bg-white hover:text-gray-800 disabled:opacity-50 disabled:cursor-default">
+              Recategorize
+            </button>
             {/* the two check boxes stay together if the row has to wrap */}
             <span className="shrink-0 inline-flex items-center gap-x-2">
               <label className={`shrink-0 inline-flex items-center gap-1 text-xs select-none ${gray || course.transferred ? 'text-gray-300' : 'text-gray-400 cursor-pointer'}`} title={course.transferred ? "Transfer credit counts as completed" : "Tick when the course is completed; its credits count toward your degree progress"}>
@@ -836,13 +853,14 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
             )}
             {list.length > 0 && <div className="my-1 border-t border-gray-100"></div>}
             {list.map(it => {
-              const current = it.code === course.name, used = usedNames.has(it.code) && !current;
+              const current = it.code === course.name && (!it.credits || it.credits === course.credits), used = usedNames.has(it.code) && it.code !== course.name;
               return (
-                <button key={it.code} type="button" role="menuitem" disabled={used} onClick={() => onChoose(it)}
+                <button key={it.code + (it.credits || "")} type="button" role="menuitem" disabled={used} onClick={() => onChoose(it)}
                   className={`w-full flex items-baseline gap-2 px-3 py-1.5 text-left ${used ? 'text-gray-300 cursor-default' : 'text-gray-700 hover:bg-gray-50'}`}>
                   <span className="w-4 shrink-0 text-center text-gray-500">{current ? "\u2713" : ""}</span>
                   <span className="font-semibold shrink-0 text-left" style={{ width: "10.5ch" }}>{it.code}</span>
                   <span className="truncate text-left min-w-0" title={it.title}>{it.title}</span>
+                  {it.credits && <span className="ml-auto shrink-0 text-xs text-gray-500">{it.credits} cr</span>}
                 </button>
               );
             })}
@@ -1394,7 +1412,7 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
           if (i < 0) return prev;
           const c = list[i];
           if (c.orig) {
-            list[i] = { ...c, ...c.orig, orig: undefined, manual: undefined, countsFor: undefined, replaced: undefined };
+            list[i] = { ...c, ...(c.orig.type ? { slotId: undefined } : {}), ...c.orig, orig: undefined, manual: undefined, countsFor: undefined, replaced: undefined };
             if (c.replaced) list.push(c.replaced); // the requirement box that the course had filled comes back
           }
           return next;
@@ -1410,15 +1428,15 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
           const i = list.findIndex(c => c.id === menu.id);
           if (i < 0) return prev;
           const c = list[i];
-          const orig = c.orig || { name: c.name, fullName: c.fullName, dual: c.dual, type: c.type, programs: c.programs, rank: c.rank };
+          const orig = c.orig || { name: c.name, fullName: c.fullName, dual: c.dual, type: c.type, programs: c.programs, rank: c.rank, credits: c.credits, slotId: c.slotId };
           let patch = { name: code, fullName: title, manual: true, dual: undefined, countsFor };
           let replaced;
-          if (countsFor === "free") patch = { ...patch, type: "elective", programs: [], rank: undefined };
+          if (countsFor === "free") patch = { ...patch, type: "elective", programs: [], rank: undefined, slotId: null };
           else if (countsFor !== "self") {
             const target = findCardIn(next, countsFor);
             if (target) {
               replaced = target;
-              patch = { ...patch, type: target.type, programs: target.programs, rank: target.rank };
+              patch = { ...patch, type: target.type, programs: target.programs, rank: target.rank, slotId: slotOf(target) };
               removeCardIn(next, countsFor);
             }
           }
@@ -1429,7 +1447,11 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
         setMenu(null);
       };
       const chooseCourse = (it) => {
-        updateCard(c => it.code === c.name ? c : { ...c, orig: c.orig || { name: c.name, fullName: c.fullName, dual: c.dual }, name: it.code, fullName: it.title || it.code, manual: undefined, dual: undefined });
+        updateCard(c => {
+          if (it.code === c.name && (!it.credits || it.credits === c.credits)) return c;
+          const orig = c.orig || { name: c.name, fullName: c.fullName, dual: c.dual, credits: c.credits };
+          return { ...c, orig, name: it.code, fullName: it.title || it.code, credits: it.credits || orig.credits || c.credits, manual: undefined, dual: undefined };
+        });
         setMenu(null);
       };
       const usedNames = new Set(Object.values(courseData).flatMap(y => Object.values(y).flat()).map(c => c.name));
@@ -1685,6 +1707,71 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
           return next;
         });
       };
+      // ---- Recategorize ----
+      const [recat, setRecat] = useState(null); // {rect, id, yearKey, semester}
+      useEffect(() => {
+        if (!recat) return;
+        const esc = (e) => { if (e.key === "Escape") setRecat(null); };
+        window.addEventListener("keydown", esc);
+        return () => window.removeEventListener("keydown", esc);
+      }, [recat]);
+      // The requirements of the selected curricula, as their unfilled boxes
+      const requirementDefs = () => Object.values(buildPlan(selectedMajors, selectedMinors, startTerm).courseData)
+        .flatMap(y => Object.values(y).flat()).filter(c => c.type !== "elective");
+      const categoryGroups = (defs) => {
+        const one = (d) => ({ key: d.id, label: d.name, detail: d.fullName, slots: [d.id] });
+        const groups = [
+          { label: "GenEd", options: defs.filter(d => d.type === "gened").map(one) },
+          { label: "SBS Core", options: defs.filter(d => d.type === "core").map(one) },
+        ];
+        [...selectedMajors.map(i => ["M:" + majors[i].code, "major", "Major"]), ...selectedMinors.map(i => ["m:" + minors[i].code, "minor", "Minor"])].forEach(([key, type, word]) => {
+          const mine = defs.filter(d => (d.programs || []).includes(key) || (d.dual && d.dual.program === key));
+          const name = programAcr(key);
+          const options = mine.filter(d => d.type === type).map(d => ({ ...one(d), detail: d.fullName + " (required)" }));
+          const electives = mine.filter(d => d.type === type + "Elective").map(d => d.id);
+          if (electives.length) options.push({ key: key + "-elective", label: name + " " + word + " elective", detail: "", slots: electives });
+          groups.push({ label: word + ": " + name, options });
+        });
+        return groups.filter(g => g.options.length);
+      };
+      const applyCategory = (slots) => {
+        const defs = Object.fromEntries(requirementDefs().map(d => [d.id, d]));
+        const result = recategorize(activeTab.courseData, defs, recat.id, slots, locks);
+        setCourseData(() => result.plan);
+        // a transferred course that counted for a requirement now taken over goes back to free elective
+        if (result.freed.length) setTransfers(prev => prev.map(t => (result.freed.includes(t.countsFor) ? { ...t, countsFor: null } : t)));
+        setRecat(null);
+      };
+      const recategorizeMenu = (() => {
+        if (!recat) return null;
+        const card = (activeTab.courseData[recat.yearKey]?.[recat.semester] || []).find(c => c.id === recat.id);
+        if (!card) return null;
+        const current = slotOf(card);
+        const row = (key, label, detail, checked, onClick) => (
+          <button key={key} type="button" role="menuitem" onClick={onClick} className="w-full flex items-baseline gap-2 px-3 py-1.5 text-left text-gray-700 hover:bg-gray-50">
+            <span className="w-4 shrink-0 text-center text-gray-500">{checked ? "\u2713" : ""}</span>
+            <span className="font-semibold shrink-0">{label}</span>
+            <span className="truncate min-w-0 text-gray-500" title={detail}>{detail}</span>
+          </button>
+        );
+        const below = recat.rect.bottom + 330 < window.innerHeight;
+        const pos = { left: Math.max(8, Math.min(recat.rect.left, window.innerWidth - 392)), ...(below ? { top: recat.rect.bottom + 4 } : { bottom: window.innerHeight - recat.rect.top + 4 }) };
+        return ReactDOM.createPortal(
+          <div className="fixed inset-0 z-[70]" onClick={() => setRecat(null)}>
+            <div role="menu" aria-label={"Recategorize " + card.name} onClick={(e) => e.stopPropagation()} style={pos}
+              className="menu-font fixed w-96 max-h-80 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-xl py-1 text-[15px]">
+              <div className="px-3 py-1.5 text-xs text-gray-500">{card.name} counts for:</div>
+              {row("free", "Free elective", "", current === null, () => applyCategory(null))}
+              {categoryGroups(requirementDefs()).map(g => (
+                <div key={g.label}>
+                  <div className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-400 border-t border-gray-100 mt-1">{g.label}</div>
+                  {g.options.map(o => row(o.key, o.label, o.detail, o.slots.includes(current), () => applyCategory(o.slots)))}
+                </div>
+              ))}
+            </div>
+          </div>, document.body);
+      })();
+
       const addCourse = () => {
         const lastYear = shownYears[shownYears.length - 1];
         if (lastYear === undefined) return;
@@ -2226,6 +2313,7 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
             <PrereqContext.Provider value={prereqIssues}>
             <SelectContext.Provider value={(rect, id, yearKey, semester) => setMenu({ rect, id, yearKey, semester })}>
             <RemoveContext.Provider value={removeCourse}>
+            <RecategorizeContext.Provider value={(rect, id, yearKey, semester) => setRecat({ rect, id, yearKey, semester })}>
             <MoveContext.Provider value={moveCourse}>
             {activeYear === null && (
               <div id="all-years" className="mb-4 scroll-mt-[250px]">
@@ -2259,7 +2347,9 @@ const semName = (yearKey, sem, start) => termNameFor(start, Number(yearKey.repla
               <div className="flex justify-end gap-3 mt-6">{addYearButton}{addCourseButton}</div>
             )}
             </MoveContext.Provider>
+            </RecategorizeContext.Provider>
             </RemoveContext.Provider>
+            {recategorizeMenu}
             </SelectContext.Provider>
             </PrereqContext.Provider>
             </TransferredContext.Provider>
